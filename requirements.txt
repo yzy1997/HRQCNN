@@ -1,0 +1,6 @@
+torch>=2.1
+torchvision>=0.16
+pennylane>=0.36
+numpy
+scipy
+pillow
