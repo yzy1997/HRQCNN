@@ -1,7 +1,10 @@
 data/
-runs_unified*/
+runs/
+runs_*/
 tasks/
 logs/
 __pycache__/
 *.pt
+*.pth
+*.pkl
 *.npz

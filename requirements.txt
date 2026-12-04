@@ -4,3 +4,5 @@ pennylane>=0.36
 numpy
 scipy
 pillow
+matplotlib
+scikit-learn

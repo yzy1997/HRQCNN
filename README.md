@@ -9,7 +9,18 @@ classical features and passed to a fusion head. All baselines share the same pip
 only in the side branch, so the quantum branch can be compared directly with classical branches
 of the same output dimension.
 
-## Pipeline
+## Repository layout
+
+```
+mtsd/    multi-seed experiments on the 10-class long-tailed MTSD subset (main study)
+ctsdb/   single-run experiments on CTSDB
+gtsrb/   single-run experiments on GTSRB
+```
+
+Each folder is self-contained. Run its scripts from inside the folder, with the dataset under
+`<folder>/data/`.
+
+## MTSD (`mtsd/`)
 
 ```
 MTSD (official release)
@@ -44,14 +55,14 @@ The defaults are the configuration reported in the paper: N = 6 qubits, L = 2 la
 
 ## Requirements
 
-Python 3.10+ and a CUDA GPU. The paper's experiments used PyTorch 2.13 (CUDA 12.6),
+Python 3.10+ and a CUDA GPU. The CTSDB and GTSRB scripts also need matplotlib and scikit-learn. The paper's experiments used PyTorch 2.13 (CUDA 12.6),
 torchvision 0.28 and PennyLane 0.45.
 
 ```
 pip install -r requirements.txt
 ```
 
-## Data
+## MTSD data
 
 Download the datasets from their official sources:
 
@@ -59,7 +70,7 @@ Download the datasets from their official sources:
 - GTSRB: https://benchmark.ini.rub.de/gtsrb_dataset.html
 - CTSDB: https://nlpr.ia.ac.cn/pal/trafficdata/recognition.html
 
-This repository covers the MTSD experiments. Place the fully annotated MTSD release as
+For the MTSD experiments, place the fully annotated MTSD release as
 
 ```
 data/mtsd/
@@ -71,15 +82,17 @@ data/mtsd/
 and build the subset:
 
 ```
+cd mtsd
 python build_mtsd_subset.py --root data/mtsd --img_size 64
 ```
 
 The official MTSD validation split is used as the test set. Model selection uses a held-out
 development set built from the training data, so the test set is never used for selection.
 
-## Reproducing the paper
+## Reproducing the MTSD results
 
 ```
+cd mtsd
 # main comparison and ablations at the selected configuration (5 or 3 seeds per run)
 python make_tasks.py --stage 1 --q 6 --l 2 --m ZXZ
 # depth ablation: RU and entanglement at L = 3, 4
@@ -94,3 +107,37 @@ python paired_ttest.py runs_unified/hrqcnn_q6_l2_ZXZ_ru1_ent1 runs_unified/cnn
 
 Runs whose `summary.json` already exists are skipped, so an interrupted grid can be resumed.
 GPU kernels are not fully deterministic, so repeated runs with the same seed can differ slightly.
+
+## CTSDB (`ctsdb/`)
+
+| Script | Model |
+|---|---|
+| `cnn.py` | CNN-only |
+| `cnn_mlp.py` | CNN + MLP |
+| `cnn_senet.py` | CNN + SENet |
+| `hrqcnn.py` | HRQCNN |
+| `pure_qnn.py` | Pure QNN baseline |
+
+Place the CTSDB recognition data as `ctsdb/data/ctsdb/tsrd-train`, `ctsdb/data/ctsdb/TSRD-Train Annotation`,
+`ctsdb/data/ctsdb/TSRD-Test` and `ctsdb/data/ctsdb/TSRD-Test Annotation`, then run each script, e.g.
+
+```
+cd ctsdb
+CUDA_VISIBLE_DEVICES=0 python hrqcnn.py
+```
+
+Training curves and histories are written to `ctsdb/runs/imgs` and `ctsdb/runs/pkls`.
+
+## GTSRB (`gtsrb/`)
+
+```
+cd gtsrb
+# crop the ROI and cache 64x64 images
+python preprocess_gtsrb.py --dataset_root data/GTSRB --output_root data/GTSRB_cache_64
+# CNN, CNN + MLP, CNN + SENet
+python train_gtsrb.py --cache_root data/GTSRB_cache_64 --epochs 30 --batch_size 256 --models cnn cnn_mlp cnn_se
+# HRQCNN
+python train_gtsrb.py --cache_root data/GTSRB_cache_64 --epochs 30 --batch_size 64 --models cnn_quantum_v2
+# Pure QNN baseline (reads data/GTSRB_cache_64 and builds an amplitude-encoded cache)
+HRQCNN_GPU=0 python pure_qnn.py
+```
