@@ -141,3 +141,7 @@ python train_gtsrb.py --cache_root data/GTSRB_cache_64 --epochs 30 --batch_size 
 # Pure QNN baseline (reads data/GTSRB_cache_64 and builds an amplitude-encoded cache)
 HRQCNN_GPU=0 python pure_qnn.py
 ```
+
+## License
+
+MIT License. See `LICENSE`.
