@@ -9,6 +9,10 @@ classical features and passed to a fusion head. All baselines share the same pip
 only in the side branch, so the quantum branch can be compared directly with classical branches
 of the same output dimension.
 
+![HRQCNN overview](docs/hrqcnn_overview.png)
+
+*Overview of HRQCNN. (a) Data preprocessing. (b) Classical feature extraction and quantum angle preparation. (c) Data re-uploading quantum feature extraction with L layers of encoding, variational rotation and ring entanglement. (d) Pauli measurement and hybrid fusion of the quantum and classical features. (e) End-to-end training. Solid arrows show the forward pass and dashed arrows the gradient flow.*
+
 ## Repository layout
 
 ```
